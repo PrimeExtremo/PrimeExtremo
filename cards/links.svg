@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="90" viewBox="0 0 840 90" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"><title>links</title><style>.f{opacity:0;animation:f .5s ease forwards}@keyframes f{to{opacity:1}}.p{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.45}}</style><rect width="840" height="90" rx="12" fill="#0d1117" stroke="#30363d"/><rect x="30" y="30" width="10" height="10" fill="#ff3b42"/><text x="48" y="40" fill="#e6edf3" font-size="15" font-weight="700">links</text><text x="99" y="40" fill="#7d8590" font-size="13"></text><rect x="30" y="58" width="12" height="12" fill="#ff3b42"/><text x="50" y="69" fill="#e6edf3" font-size="14">Website</text><rect x="220" y="58" width="12" height="12" fill="#ff3b42"/><text x="240" y="69" fill="#e6edf3" font-size="14">JenerOS</text><rect x="410" y="58" width="12" height="12" fill="#ff3b42"/><text x="430" y="69" fill="#e6edf3" font-size="14">JenerScouts</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="72" viewBox="0 0 840 72" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"><title>links</title><style>
+text{fill:#f6f1e7} .s{fill:#b3b0a4} .a{fill:#d97757}
+.in{opacity:0;animation:in .6s ease forwards}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tw{animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+.bl{animation:bl 1s steps(1) infinite} @keyframes bl{50%{opacity:0}}
+.gl{animation:gl 4s ease-in-out infinite}
+@keyframes gl{0%,70%,100%{fill:#a6492b}80%{fill:#ffd9c4}}
+.sc{animation:sc 4.5s linear infinite} @keyframes sc{from{transform:translateY(-40px)}to{transform:translateY(300px)}}
+.ty{animation:ty 2.4s steps(44) .8s both} @keyframes ty{from{width:0}}
+.gr{transform-box:fill-box;transform-origin:bottom;animation:gr 5s ease-in-out infinite}
+@keyframes gr{0%{transform:scaleY(0)}25%,85%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.wv{animation:wv 6s ease-in-out infinite}
+@keyframes wv{0%,20%,100%{filter:none}8%{filter:brightness(1.9)}}
+.pu{transform-box:fill-box;transform-origin:center;animation:pu 1.6s ease-in-out infinite}
+@keyframes pu{50%{transform:scale(1.35)}}
+</style><rect class="pu" x="20" y="20" width="10" height="10" fill="#d97757"/><text x="38" y="30" font-size="15" font-weight="700">links</text><text class="s" x="91" y="30" font-size="13"></text><rect class="gl" style="animation-delay:0.0s" x="20" y="48" width="12" height="12" fill="#a6492b"/><text x="40" y="59" font-size="14">jener.dev</text><rect class="gl" style="animation-delay:0.6s" x="210" y="48" width="12" height="12" fill="#a6492b"/><text x="230" y="59" font-size="14">JenerOS</text><rect class="gl" style="animation-delay:1.2s" x="400" y="48" width="12" height="12" fill="#a6492b"/><text x="420" y="59" font-size="14">JenerScouts</text></svg>

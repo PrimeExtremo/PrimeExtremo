@@ -1,6 +1,6 @@
 """Builds the animated pixel-square SVG cards for the profile README.
 Palette matches JenerOS / jener.dev (copper on warm brown, cream text).
-Runs daily in GitHub Actions; needs only Python + Pillow."""
+Runs weekly in GitHub Actions; needs only Python + Pillow."""
 import hashlib, io, json, os, re, urllib.request
 from datetime import date
 from PIL import Image
@@ -9,20 +9,19 @@ USER = "PrimeExtremo"
 NAME = "JENER"
 TAGLINE = "I build home servers, security tools & sites"
 SITE = "jener.dev"
-COMMITS = [  # (message, when) -- newest first; edit freely
-    ("shipping JenerOS, a cute all-in-one home server OS", "today"),
-    ("launched JenerScouts: security news in plain English", "this month"),
-    ("put UmbrelOS 2.0 on the Home Assistant Green eMMC", "oct 2026"),
-    ("built client websites: ARVEY.CO, SD.COM, GCC.COM", "sep 2026"),
-    ("made an IT shop game for fun", "oct 2026"),
+COMMITS = [  # (message, when) -- newest first; use real dates, they don't update by themselves
+    ("released JenerScouts 1.2.2 for Windows and Linux", "dec 2026"),
+    ("launched JenerScouts: security news in plain English", "nov 2026"),
+    ("released JenerOS 0.4.2, an early home server OS preview", "oct 2026"),
+    ("booted UmbrelOS 2.0 from the Home Assistant Green's eMMC", "oct 2026"),
+    ("built websites for small businesses", "sep 2026"),
     ("init: hello, I'm Jener", "2023"),
 ]
-LINKS = ["jener.dev", "JenerOS", "JenerScouts"]
 
 # 9x7 pixel icons: '#' copper, '+' light copper, 'o' cream, '.' empty
 ICONS = {
     "JavaScript": ["#########", "#########", "####ooooo", "#####o#o#", "#####o#oo", "###o#o##o", "####o#ooo"],
-    "TypeScript": ["#########", "#########", "#ooo#ooo#", "##o##o###", "##o##ooo#", "##o####o#", "##o##ooo#"],
+    "Go":         [".###.....", "#........", "#....+++.", "#.##.+.+.", "#..#.+.+.", ".###.+++.", "........."],
     "HTML/CSS":   [".....#...", "..#..##..", ".#..#..#.", "#...#...#", ".#..#..#.", "..##..#..", "...#....."],
     "Python":     ["..####...", "..#.##...", "######.o.", "#####.ooo", ".#.oooooo", "...oo.o..", "...oooo.."],
     "PowerShell": ["#########", "#o#######", "##o######", "###o#####", "##o######", "#o##ooo##", "#########"],
@@ -65,6 +64,7 @@ text{{fill:{CREAM}}} .s{{fill:{SOFT}}} .a{{fill:{CU[3]}}}
 .fl{{animation:fl 7s steps(1) infinite}}
 @keyframes fl{{0%,93%,100%{{opacity:1}}94%{{opacity:.75}}95%{{opacity:1}}96%{{opacity:.85}}}}
 .sw{{animation:sw 6s linear infinite}} @keyframes sw{{from{{transform:translateY(-60px)}}to{{transform:translateY(420px)}}}}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important}} .in{{opacity:1}} .bo,.sw{{display:none}}}}
 """
 
 def get(url, js=True):
@@ -205,28 +205,15 @@ def contributions():
         days.append((d, int(m.group(1)) if m else 0, int(lvl)))
     return sorted(days)
 
-def streaks(days):
-    cur = best = run = 0
-    for _, n, _ in days:
-        run = run + 1 if n else 0
-        best = max(best, run)
-    today = date.today().isoformat()
-    for d, n, _ in reversed(days):
-        if d > today: continue
-        if n: cur += 1
-        elif d != today: break
-    return cur, best
-
-def stats_and_streak(days):
+def stats_and_activity(days):
     u = get(f"https://api.github.com/users/{USER}")
     repos = get(f"https://api.github.com/users/{USER}/repos?per_page=100")
     langs = {}
     for r in repos:
         if r.get("language"): langs[r["language"]] = langs.get(r["language"], 0) + 1
     total = sum(n for _, n, _ in days)
-    cur, best = streaks(days)
     nums = [("contribs", total), ("repos", u["public_repos"]), ("stars", sum(r["stargazers_count"] for r in repos)),
-            ("followers", u["followers"]), ("streak", cur)]
+            ("followers", u["followers"])]
     mx = max(v for _, v in nums) or 1
     body = [label(20, 30, "stats", "cat ~/.github")]
     for i, (k, v) in enumerate(nums):
@@ -249,7 +236,7 @@ def stats_and_streak(days):
         body.append(f'<text class="s" x="{735}" y="{y+12}" font-size="12">{l}</text>')
     stats = svg(220, "".join(body), "stats")
 
-    body = [label(20, 30, "streak", f"{total} contributions this year")]
+    body = [label(20, 30, "activity", f"{total} contributions in the last year")]
     if days:
         start = date.fromisoformat(days[0][0])
         for d, n, lvl in days:
@@ -258,25 +245,14 @@ def stats_and_streak(days):
             x, y = 20 + col * 15, 50 + (off % 7) * 15
             body.append(f'<rect class="wv" style="animation-delay:{col*0.06:.2f}s" x="{x}" y="{y}" width="12" '
                         f'height="12" rx="2" fill="{CU[lvl]}"><title>{d}: {n}</title></rect>')
-    body.append(f'<text x="20" y="175" font-size="14" font-weight="700">{cur} days</text>'
-                f'<text class="s" x="100" y="175" font-size="12">current streak</text>'
-                f'<text x="250" y="175" font-size="14" font-weight="700">{best} days</text>'
-                f'<text class="s" x="330" y="175" font-size="12">longest streak</text>'
-                f'<text class="s" x="{W-20}" y="175" text-anchor="end" font-size="11">updated {date.today()}</text>')
-    return stats, svg(190, "".join(body), "streak")
-
-def links():
-    body = [label(20, 30, "links")]
-    for i, t in enumerate(LINKS):
-        body.append(f'<rect class="gl" style="animation-delay:{i*0.6:.1f}s" x="{20+i*190}" y="48" width="12" height="12" fill="{CU[2]}"/>'
-                    f'<text x="{40+i*190}" y="59" font-size="14">{t}</text>')
-    return svg(72, "".join(body), "links")
+    body.append(f'<text class="s" x="{W-20}" y="175" text-anchor="end" font-size="11">updated {date.today()}</text>')
+    return stats, svg(190, "".join(body), "activity")
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     days = contributions()
-    st, sk = stats_and_streak(days)
+    st, act = stats_and_activity(days)
     for name, s in [("header", header()), ("about", about()), ("stack", stack()),
-                    ("stats", st), ("streak", sk), ("links", links())]:
+                    ("stats", st), ("activity", act)]:
         open(f"{OUT}/{name}.svg", "w", encoding="utf-8").write(s)
     print("cards written")
